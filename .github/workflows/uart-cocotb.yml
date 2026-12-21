@@ -1,0 +1,28 @@
+name: UART cocotb regression
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: verification_cocotb
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y python3-dev iverilog make
+      - run: python -m pip install -r requirements.txt
+      - run: bash run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uart-results
+          path: |
+            verification_cocotb/run.log
+            verification_cocotb/results.xml
+            verification_cocotb/Rapport_Cocotb.xlsx
+            verification_cocotb/Rapport_Cocotb.docx

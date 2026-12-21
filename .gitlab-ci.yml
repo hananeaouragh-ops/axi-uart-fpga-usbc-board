@@ -1,0 +1,48 @@
+# UART V2: reproduce the existing Linux cocotb regression.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+stages:
+  - verification
+
+uart_cocotb:
+  stage: verification
+  image: ubuntu:24.04
+  timeout: 10 minutes
+  variables:
+    DEBIAN_FRONTEND: noninteractive
+    PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  cache:
+    key:
+      files:
+        - verification_cocotb/requirements.txt
+    paths:
+      - .cache/pip/
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends python3 python3-dev python3-venv iverilog make ca-certificates
+    - cd verification_cocotb
+    - python3 -m venv .venv
+    - source .venv/bin/activate
+    - python -m pip install -r requirements.txt
+    - python --version
+    - iverilog -V
+  script:
+    - source .venv/bin/activate
+    - bash run.sh
+  artifacts:
+    when: always
+    expire_in: 30 days
+    paths:
+      - verification_cocotb/run.log
+      - verification_cocotb/results.xml
+      - verification_cocotb/Rapport_Cocotb.xlsx
+      - verification_cocotb/Rapport_Cocotb.docx
+    reports:
+      junit: verification_cocotb/results.xml

@@ -14,6 +14,7 @@ The project implements an AXI4-Lite UART IP core with transmit and receive FIFOs
 - [System Architecture](#system-architecture)
 - [RTL Design](#rtl-design)
 - [Verification and Simulation](#verification-and-simulation)
+- [Automated cocotb verification and CI/CD](#automated-cocotb-verification-and-cicd)
 - [FPGA Synthesis Results](#fpga-synthesis-results)
 - [SKY130 ASIC Physical Design](#sky130-asic-physical-design)
 - [Custom USB-C to UART PCB](#custom-usb-c-to-uart-pcb)
@@ -161,6 +162,19 @@ The scripts compile the required sources and save timestamped console logs and w
 
 ---
 
+## Automated cocotb verification and CI/CD
+
+A self-contained, simulation-only UART regression is available in [`verification_cocotb/`](verification_cocotb/README.md). Its RTL snapshot is copied from the GitLab verification project (commit `efeae0b0`), where the regression completed successfully on 21 December 2026: [GitLab pipeline – 4/4 tests passed](https://gitlab.com/hanane-group1315252/uart-verification/-/pipelines/3228756447). It is kept separate from the FPGA and ASIC design sources; the results do not establish verification of either other snapshot or fabricated hardware.
+
+- Four cocotb tests: AXI-to-TX, RX-to-AXI, TX start latency and randomized response backpressure.
+- Archived reference simulation: 38 byte checks, 8/8 direction × byte-class combinations, 30 successful assertion evaluations and 20 ns TX start latency at 100 MHz.
+- Automatically generated Excel and Word traceability reports: [Excel](verification_cocotb/reference_results/Rapport_Cocotb.xlsx), [Word](verification_cocotb/reference_results/Rapport_Cocotb.docx).
+- GitHub Actions workflow configured to run the same regression and archive the results. A Jenkinsfile is prepared, but not yet executed on a Jenkins server. A GitLab CI configuration is included for mirroring; validated CI evidence is the linked GitLab project.
+
+See [instructions](verification_cocotb/README.md) and [GitLab project](https://gitlab.com/hanane-group1315252/uart-verification).
+
+---
+
 ## FPGA Synthesis Results
 
 **Historical results for the earlier RTL revision. Synthesis and timing analysis have not been repeated after the November read-response fix.**
@@ -239,6 +253,7 @@ This earlier screenshot predates the comparing scoreboard. Use the linked Novemb
 ├── rtl/       Verilog sources and testbench
 ├── sim/       UVM environment and standalone FIFO test
 ├── results/   Supplied console evidence
+├── verification_cocotb/  Standalone cocotb regression and reports
 ├── run_*.do   ModelSim runners
 ├── pcb/       KiCad project and Python scripts
 ├── docs/      Screenshots
